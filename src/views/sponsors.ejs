@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sponsors Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: '#52AF44',
+            }
+          }
+        }
+      }
+    </script>
+  </head>
+  <body class="bg-gray-50">
+    <div class="min-h-screen flex">
+      <!-- Sidebar for desktop -->
+      <div class="hidden md:flex md:flex-col md:w-64 md:fixed md:inset-y-0 bg-gradient-to-b from-[#52AF44] to-green-800">
+        <div class="flex items-center justify-start h-16 px-4">
+            <img class="w-[100px]" src="/images/logo.png" alt="img">
+        </div>
+        <div class="flex-1 flex flex-col overflow-y-auto">
+          <nav class="flex-1 px-4 py-4 space-y-2">
+            <a href="/admin/dashboard" class="flex items-center px-4 py-3 text-white rounded-lg hover:bg-white/10 transition-colors">
+              <i class="fas fa-chart-line w-6"></i>
+              <span class="ml-3">Dashboard</span>
+            </a>
+            <a href="/admin/emails" class="flex items-center px-4 py-3 text-white rounded-lg hover:bg-white/10 transition-colors">
+              <i class="fas fa-users w-6"></i>
+              <span class="ml-3">Subscribers</span>
+            </a>
+            <a href="/admin/sponsors" class="flex items-center px-4 py-3 text-white bg-white/10 rounded-lg hover:bg-white/20 transition-colors">
+              <i class="fas fa-handshake w-6"></i>
+              <span class="ml-3">Sponsors</span>
+            </a>
+            <a href="/admin/send" class="flex items-center px-4 py-3 text-white rounded-lg hover:bg-white/10 transition-colors">
+              <i class="fas fa-paper-plane w-6"></i>
+              <span class="ml-3">Send Message</span>
+            </a>
+          </nav>
+          <div class="px-4 py-4">
+            <a href="/admin/logout" class="flex items-center px-4 py-3 text-white rounded-lg hover:bg-white/10 transition-colors">
+              <i class="fas fa-sign-out-alt w-6"></i>
+              <span class="ml-3">Logout</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile header -->
+      <div class="md:hidden bg-primary fixed w-full top-0 z-10">
+        <div class="px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center justify-start h-16 px-4">
+              <img class="w-[100px]" src="/images/logo.png" alt="img">
+            </div>
+          <button id="menuBtn" class="text-white">
+            <i class="fas fa-bars text-xl"></i>
+          </button>
+        </div>
+        <!-- Mobile menu -->
+        <div id="mobileMenu" class="hidden bg-primary w-full px-4 py-2">
+          <a href="/admin/dashboard" class="block px-4 py-3 text-white hover:bg-white/10 rounded-lg">
+            <i class="fas fa-chart-line w-6 inline-block"></i>
+            <span class="ml-3">Dashboard</span>
+          </a>
+          <a href="/admin/emails" class="block px-4 py-3 text-white hover:bg-white/10 rounded-lg">
+            <i class="fas fa-users w-6 inline-block"></i>
+            <span class="ml-3">Subscribers</span>
+          </a>
+          <a href="/admin/sponsors" class="block px-4 py-3 text-white hover:bg-white/10 rounded-lg">
+            <i class="fas fa-handshake w-6 inline-block"></i>
+            <span class="ml-3">Sponsors</span>
+          </a>
+          <a href="/admin/send" class="block px-4 py-3 text-white hover:bg-white/10 rounded-lg">
+            <i class="fas fa-paper-plane w-6 inline-block"></i>
+            <span class="ml-3">Send Message</span>
+          </a>
+          <a href="/admin/logout" class="block px-4 py-3 text-white hover:bg-white/10 rounded-lg">
+            <i class="fas fa-sign-out-alt w-6 inline-block"></i>
+            <span class="ml-3">Logout</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Main content -->
+      <div class="flex-1 md:ml-64">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-16 md:mt-0">
+          <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900">Sponsors Management</h1>
+            <p class="mt-2 text-gray-600">Manage all sponsorship requests and information</p>
+          </div>
+
+          <!-- Filters -->
+          <div class="bg-white rounded-lg shadow p-6 mb-6">
+            <div class="flex flex-col md:flex-row gap-4 items-center">
+              <div class="flex-1">
+                <input type="text" id="searchInput" placeholder="Search by company name or email..." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+              </div>
+              <div>
+                <select id="statusFilter" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                  <option value="">All Status</option>
+                  <option value="pending">Pending</option>
+                  <option value="contacted">Contacted</option>
+                  <option value="approved">Approved</option>
+                  <option value="rejected">Rejected</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sponsors Table -->
+          <div class="bg-white rounded-lg shadow overflow-hidden">
+            <div class="overflow-x-auto">
+            <!-- Desktop Table View -->
+            <div class="hidden md:block overflow-x-auto">
+              <table class="w-full">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                  <tr>
+                    <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Company</th>
+                    <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Contact</th>
+                    <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Email</th>
+                    <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Type</th>
+                    <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Budget</th>
+                    <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Status</th>
+                    <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Date</th>
+                    <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200" id="sponsorsTable">
+                  <% sponsors.forEach(sponsor => { %>
+                    <tr class="hover:bg-gray-50 sponsor-row" data-status="<%= sponsor.status %>" data-company="<%= sponsor.companyName.toLowerCase() %>" data-email="<%= sponsor.email.toLowerCase() %>">
+                      <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-medium text-gray-900"><%= sponsor.companyName %></div>
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-600"><%= sponsor.contactName %></div>
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-600"><%= sponsor.email %></div>
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-3 py-1 text-sm font-medium rounded-full bg-blue-100 text-blue-800">
+                          <%= sponsor.sponsorshipType %>
+                        </span>
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-600"><%= sponsor.budget %></div>
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap">
+                        <% const statusColors = { 'pending': 'yellow', 'contacted': 'blue', 'approved': 'green', 'rejected': 'red' }; %>
+                        <% const statusColor = statusColors[sponsor.status] || 'gray'; %>
+                        <span class="px-3 py-1 text-sm font-medium rounded-full bg-<%= statusColor %>-100 text-<%= statusColor %>-800">
+                          <%= sponsor.status.charAt(0).toUpperCase() + sponsor.status.slice(1) %>
+                        </span>
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                        <%= new Date(sponsor.createdAt).toLocaleDateString() %>
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm">
+                        <button onclick="viewSponsor('<%= sponsor._id %>')" class="text-primary hover:text-green-700 mr-3" title="View Details">
+                          <i class="fas fa-eye"></i>
+                        </button>
+                        <button onclick="editStatus('<%= sponsor._id %>')" class="text-blue-600 hover:text-blue-900 mr-3" title="Edit Status">
+                          <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="deleteSponsor('<%= sponsor._id %>', '<%= sponsor.companyName %>')" class="text-red-600 hover:text-red-900" title="Delete">
+                          <i class="fas fa-trash"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  <% }); %>
+                </tbody>
+              </table>
+              <% if (sponsors.length === 0) { %>
+                <div class="text-center py-12">
+                  <i class="fas fa-handshake text-gray-400 text-4xl mb-4"></i>
+                  <p class="text-gray-600">No sponsors found</p>
+                </div>
+              <% } %>
+            </div>
+          </div>
+            </div>
+
+            <!-- Mobile Card View -->
+            <div class="md:hidden">
+              <% if (sponsors.length === 0) { %>
+                <div class="text-center py-12">
+                  <i class="fas fa-handshake text-gray-400 text-4xl mb-4"></i>
+                  <p class="text-gray-600">No sponsors found</p>
+                </div>
+              <% } else { %>
+                <div class="divide-y divide-gray-200" id="sponsorsListMobile">
+                  <% sponsors.forEach(sponsor => { %>
+                    <div class="p-4 hover:bg-gray-50 transition-colors sponsor-row" data-status="<%= sponsor.status %>" data-company="<%= sponsor.companyName.toLowerCase() %>" data-email="<%= sponsor.email.toLowerCase() %>">
+                      <div class="flex items-start justify-between mb-3">
+                        <div class="flex-1 min-w-0">
+                          <p class="text-xs text-gray-500 mb-1">
+                            <i class="fas fa-building text-gray-400 mr-1"></i>
+                            Company
+                          </p>
+                          <p class="text-sm font-semibold text-gray-900">
+                            <%= sponsor.companyName %>
+                          </p>
+                        </div>
+                        <% const statusColors = { 'pending': 'yellow', 'contacted': 'blue', 'approved': 'green', 'rejected': 'red' }; %>
+                        <% const statusColor = statusColors[sponsor.status] || 'gray'; %>
+                        <span class="px-2.5 py-1 text-xs font-medium rounded-full ml-2 flex-shrink-0 bg-<%= statusColor %>-100 text-<%= statusColor %>-800">
+                          <%= sponsor.status.charAt(0).toUpperCase() + sponsor.status.slice(1) %>
+                        </span>
+                      </div>
+                      <div class="grid grid-cols-2 gap-3 mb-3">
+                        <div>
+                          <p class="text-xs text-gray-500 mb-1">
+                            <i class="fas fa-user text-gray-400 mr-1"></i>
+                            Contact
+                          </p>
+                          <p class="text-sm text-gray-600">
+                            <%= sponsor.contactName %>
+                          </p>
+                        </div>
+                        <div>
+                          <p class="text-xs text-gray-500 mb-1">
+                            <i class="fas fa-briefcase text-gray-400 mr-1"></i>
+                            Type
+                          </p>
+                          <p class="text-sm text-gray-600">
+                            <%= sponsor.sponsorshipType %>
+                          </p>
+                        </div>
+                      </div>
+                      <div class="grid grid-cols-2 gap-3 mb-3">
+                        <div>
+                          <p class="text-xs text-gray-500 mb-1">
+                            <i class="fas fa-envelope text-gray-400 mr-1"></i>
+                            Email
+                          </p>
+                          <p class="text-sm text-gray-600 truncate">
+                            <%= sponsor.email %>
+                          </p>
+                        </div>
+                        <div>
+                          <p class="text-xs text-gray-500 mb-1">
+                            <i class="fas fa-dollar-sign text-gray-400 mr-1"></i>
+                            Budget
+                          </p>
+                          <p class="text-sm text-gray-600">
+                            <%= sponsor.budget %>
+                          </p>
+                        </div>
+                      </div>
+                      <div class="mb-3">
+                        <p class="text-xs text-gray-500 mb-1">
+                          <i class="fas fa-calendar text-gray-400 mr-1"></i>
+                          Date
+                        </p>
+                        <p class="text-sm text-gray-600">
+                          <%= new Date(sponsor.createdAt).toLocaleDateString() %>
+                        </p>
+                      </div>
+                      <div class="flex gap-2 border-t pt-3">
+                        <button onclick="viewSponsor('<%= sponsor._id %>')" class="flex-1 px-3 py-2 text-sm text-primary hover:bg-green-50 rounded-lg transition-colors border border-primary/20">
+                          <i class="fas fa-eye mr-1"></i>View
+                        </button>
+                        <button onclick="editStatus('<%= sponsor._id %>')" class="flex-1 px-3 py-2 text-sm text-blue-600 hover:bg-blue-50 rounded-lg transition-colors border border-blue-200">
+                          <i class="fas fa-edit mr-1"></i>Edit
+                        </button>
+                        <button onclick="deleteSponsor('<%= sponsor._id %>', '<%= sponsor.companyName %>')" class="flex-1 px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg transition-colors border border-red-200">
+                          <i class="fas fa-trash mr-1"></i>Delete
+                        </button>
+                      </div>
+                    </div>
+                  <% }); %>
+                </div>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- View Details Modal -->
+    <div id="viewModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
+      <div class="bg-white rounded-lg max-w-2xl w-full mx-4 max-h-96 overflow-y-auto">
+        <div class="sticky top-0 bg-gradient-to-r from-[#52AF44] to-green-800 p-6 flex justify-between items-center">
+          <h2 class="text-xl font-bold text-white">Sponsor Details</h2>
+          <button onclick="closeModal('viewModal')" class="text-white hover:text-gray-200">
+            <i class="fas fa-times text-2xl"></i>
+          </button>
+        </div>
+        <div id="modalContent" class="p-6">
+          <!-- Content will be loaded here -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Status Modal -->
+    <div id="editModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
+      <div class="bg-white rounded-lg max-w-lg w-full mx-4">
+        <div class="bg-gradient-to-r from-[#52AF44] to-green-800 p-6 flex justify-between items-center">
+          <h2 class="text-xl font-bold text-white">Update Sponsor Status</h2>
+          <button onclick="closeModal('editModal')" class="text-white hover:text-gray-200">
+            <i class="fas fa-times text-2xl"></i>
+          </button>
+        </div>
+        <form id="editForm" class="p-6">
+          <input type="hidden" id="sponsorId">
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+            <select id="statusSelect" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+              <option value="pending">Pending</option>
+              <option value="contacted">Contacted</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </div>
+          <div class="flex gap-3 justify-end">
+            <button type="button" onclick="closeModal('editModal')" class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
+              Cancel
+            </button>
+            <button type="submit" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-green-700">
+              Update Status
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      let currentSponsorId = null;
+
+      function viewSponsor(sponsorId) {
+        fetch('/admin/sponsors/' + sponsorId)
+          .then(res => res.json())
+          .then(data => {
+            const sponsor = data.sponsor;
+            var html = '' +
+              '<div class="space-y-4">' +
+                '<div>' +
+                  '<label class="text-sm text-gray-600">Company Name</label>' +
+                  '<p class="font-semibold text-gray-900">' + (sponsor.companyName || '') + '</p>' +
+                '</div>' +
+                '<div class="grid grid-cols-2 gap-4">' +
+                  '<div>' +
+                    '<label class="text-sm text-gray-600">Contact Name</label>' +
+                    '<p class="font-semibold text-gray-900">' + (sponsor.contactName || '') + '</p>' +
+                  '</div>' +
+                  '<div>' +
+                    '<label class="text-sm text-gray-600">Email</label>' +
+                    '<p class="font-semibold text-gray-900">' + (sponsor.email || '') + '</p>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="grid grid-cols-2 gap-4">' +
+                  '<div>' +
+                    '<label class="text-sm text-gray-600">Phone</label>' +
+                    '<p class="font-semibold text-gray-900">' + (sponsor.phone || '') + '</p>' +
+                  '</div>' +
+                  '<div>' +
+                    '<label class="text-sm text-gray-600">Website</label>' +
+                    '<p class="font-semibold text-gray-900">' + (sponsor.website || 'N/A') + '</p>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="grid grid-cols-2 gap-4">' +
+                  '<div>' +
+                    '<label class="text-sm text-gray-600">Sponsorship Type</label>' +
+                    '<p class="font-semibold text-gray-900">' + (sponsor.sponsorshipType || '') + '</p>' +
+                  '</div>' +
+                  '<div>' +
+                    '<label class="text-sm text-gray-600">Budget</label>' +
+                    '<p class="font-semibold text-gray-900">' + (sponsor.budget || '') + '</p>' +
+                  '</div>' +
+                '</div>' +
+                '<div>' +
+                  '<label class="text-sm text-gray-600">Status</label>' +
+                  '<p class="font-semibold text-gray-900">' + (sponsor.status || '') + '</p>' +
+                '</div>' +
+                '<div>' +
+                  '<label class="text-sm text-gray-600">Message</label>' +
+                  '<p class="font-semibold text-gray-900">' + (sponsor.message || 'No message') + '</p>' +
+                '</div>' +
+                '<div>' +
+                  '<label class="text-sm text-gray-600">Submitted Date</label>' +
+                  '<p class="font-semibold text-gray-900">' + (new Date(sponsor.createdAt).toLocaleString()) + '</p>' +
+                '</div>' +
+              '</div>';
+
+            document.getElementById('modalContent').innerHTML = html;
+            document.getElementById('viewModal').classList.remove('hidden');
+          })
+          .catch(err => {
+            alert('Error loading sponsor details');
+            console.error(err);
+          });
+      }
+
+      function editStatus(sponsorId) {
+        currentSponsorId = sponsorId;
+        document.getElementById('sponsorId').value = sponsorId;
+        document.getElementById('editModal').classList.remove('hidden');
+      }
+
+      function closeModal(modalId) {
+        document.getElementById(modalId).classList.add('hidden');
+      }
+
+      function deleteSponsor(sponsorId, companyName) {
+        if (confirm('Are you sure you want to delete ' + companyName + '?')) {
+          fetch('/admin/sponsors/' + sponsorId, {
+            method: 'DELETE'
+          })
+            .then(res => res.json())
+            .then(data => {
+              alert('Sponsor deleted successfully');
+              location.reload();
+            })
+            .catch(err => {
+              alert('Error deleting sponsor');
+              console.error(err);
+            });
+        }
+      }
+
+      document.getElementById('editForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const sponsorId = document.getElementById('sponsorId').value;
+        const status = document.getElementById('statusSelect').value;
+
+        fetch('/admin/sponsors/' + sponsorId + '/status', {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ status })
+        })
+          .then(res => res.json())
+          .then(data => {
+            alert('Sponsor status updated successfully');
+            location.reload();
+          })
+          .catch(err => {
+            alert('Error updating sponsor status');
+            console.error(err);
+          });
+      });
+
+      // Search and filter functionality
+      const searchInput = document.getElementById('searchInput');
+      const statusFilter = document.getElementById('statusFilter');
+
+      function filterSponsors() {
+        const searchTerm = searchInput.value.toLowerCase();
+        const statusTerm = statusFilter.value;
+        const rows = document.querySelectorAll('.sponsor-row');
+
+        rows.forEach(row => {
+          const company = row.dataset.company;
+          const email = row.dataset.email;
+          const status = row.dataset.status;
+
+          const matchesSearch = company.includes(searchTerm) || email.includes(searchTerm);
+          const matchesStatus = !statusTerm || status === statusTerm;
+
+          if (matchesSearch && matchesStatus) {
+            row.style.display = '';
+          } else {
+            row.style.display = 'none';
+          }
+        });
+      }
+
+      searchInput.addEventListener('keyup', filterSponsors);
+      statusFilter.addEventListener('change', filterSponsors);
+
+      // Close modal when clicking outside
+      document.getElementById('viewModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+          closeModal('viewModal');
+        }
+      });
+
+      document.getElementById('editModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+          closeModal('editModal');
+        }
+      });
+
+      // Mobile menu toggle
+      document.getElementById('menuBtn').addEventListener('click', function() {
+        document.getElementById('mobileMenu').classList.toggle('hidden');
+      });
+    </script>
+  </body>
+</html>

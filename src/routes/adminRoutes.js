@@ -1,5 +1,6 @@
 const express = require('express');
 const Subscriber = require('../models/Subscriber');
+const Sponsor = require('../models/Sponsor');
 const { sendWelcomeEmail, sendLaunchNotification } = require('../services/emailService');
 
 const router = express.Router();
@@ -82,6 +83,84 @@ router.get('/dashboard', ensureAdmin, async (req, res) => {
 router.get('/emails', ensureAdmin, async (req, res) => {
   const emails = await Subscriber.find().sort({ joinedAt: -1 }).lean();
   res.render('emails', { emails, user: req.session.adminUser });
+});
+
+// Sponsors management page
+router.get('/sponsors', ensureAdmin, async (req, res) => {
+  try {
+    const sponsors = await Sponsor.find().sort({ createdAt: -1 }).lean();
+    const pendingCount = await Sponsor.countDocuments({ status: 'pending' });
+    const approvedCount = await Sponsor.countDocuments({ status: 'approved' });
+    const rejectedCount = await Sponsor.countDocuments({ status: 'rejected' });
+
+    res.render('sponsors', { 
+      sponsors, 
+      pendingCount, 
+      approvedCount, 
+      rejectedCount,
+      user: req.session.adminUser 
+    });
+  } catch (err) {
+    console.error('Error loading sponsors:', err);
+    req.flash('error', 'Failed to load sponsors');
+    res.redirect('/admin/dashboard');
+  }
+});
+
+// Get sponsor details API
+router.get('/sponsors/:id', ensureAdmin, async (req, res) => {
+  try {
+    const sponsor = await Sponsor.findById(req.params.id);
+    if (!sponsor) {
+      return res.status(404).json({ error: 'Sponsor not found' });
+    }
+    res.json({ sponsor });
+  } catch (err) {
+    console.error('Error fetching sponsor:', err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Update sponsor status API
+router.put('/sponsors/:id/status', ensureAdmin, async (req, res) => {
+  try {
+    const { status } = req.body;
+    
+    if (!['pending', 'contacted', 'approved', 'rejected'].includes(status)) {
+      return res.status(400).json({ error: 'Invalid status' });
+    }
+
+    const sponsor = await Sponsor.findByIdAndUpdate(
+      req.params.id,
+      { status },
+      { new: true }
+    );
+
+    if (!sponsor) {
+      return res.status(404).json({ error: 'Sponsor not found' });
+    }
+
+    res.json({ message: 'Sponsor status updated', sponsor });
+  } catch (err) {
+    console.error('Error updating sponsor:', err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Delete sponsor API
+router.delete('/sponsors/:id', ensureAdmin, async (req, res) => {
+  try {
+    const sponsor = await Sponsor.findByIdAndDelete(req.params.id);
+
+    if (!sponsor) {
+      return res.status(404).json({ error: 'Sponsor not found' });
+    }
+
+    res.json({ message: 'Sponsor deleted successfully' });
+  } catch (err) {
+    console.error('Error deleting sponsor:', err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
 });
 
 // FIXED — THIS ROUTE WAS MISSING subscriber data

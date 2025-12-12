@@ -4,6 +4,7 @@ const cors = require('cors');
 require('dotenv').config();
 const waitlistRoutes = require('./routes/waitlistRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const sponsorRoutes = require('./routes/sponsorRoutes');
 const path = require('path');
 const session = require('express-session');
 const flash = require('connect-flash');
@@ -77,6 +78,7 @@ startServer();
 
 // Routes
 app.use('/api/waitlist', waitlistRoutes);
+app.use('/api/sponsors', sponsorRoutes);
 app.use('/admin', adminRoutes);
 
 // Detailed error handling

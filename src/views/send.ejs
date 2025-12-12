@@ -132,6 +132,11 @@
 
                 <form method="post" action="/admin/send" class="space-y-6">
 
+
+                                    <a href="/admin/sponsors" class="flex items-center px-4 py-3 text-white rounded-lg hover:bg-white/10 transition-colors">
+                                        <i class="fas fa-handshake w-6"></i>
+                                        <span class="ml-3">Sponsors</span>
+                                    </a>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Subject</label>
                         <input name="subject" placeholder="heading title" class="block border w-full py-3 px-4 rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm" />
@@ -147,6 +152,11 @@
                         <select name="target" class="block w-full border py-3 px-4 rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm">
                             <option value="all">All subscribers</option>
                             <option value="unnotified">Only unnotified</option>
+
+                                <a href="/admin/sponsors" class="block px-4 py-3 text-white hover:bg-white/10 rounded-lg">
+                                    <i class="fas fa-handshake w-6 inline-block"></i>
+                                    <span class="ml-3">Sponsors</span>
+                                </a>
                             <option value="custom">Custom (comma separated)</option>
                         </select>
                     </div>

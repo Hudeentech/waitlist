@@ -36,6 +36,10 @@
               <i class="fas fa-users w-6"></i>
               <span class="ml-3">Subscribers</span>
             </a>
+              <a href="/admin/sponsors" class="flex items-center px-4 py-3 text-white rounded-lg hover:bg-white/10 transition-colors">
+                <i class="fas fa-handshake w-6"></i>
+                <span class="ml-3">Sponsors</span>
+              </a>
             <a href="/admin/send" class="flex items-center px-4 py-3 text-white rounded-lg hover:bg-white/10 transition-colors">
               <i class="fas fa-paper-plane w-6"></i>
               <span class="ml-3">Send Message</span>
@@ -71,6 +75,10 @@
             <i class="fas fa-users w-6 inline-block"></i>
             <span class="ml-3">Subscribers</span>
           </a>
+          <a href="/admin/sponsors" class="block px-4 py-3 text-white hover:bg-white/10 rounded-lg">
+            <i class="fas fa-handshake w-6 inline-block"></i>
+            <span class="ml-3">Sponsors</span>
+          </a>
           <a href="/admin/send" class="block px-4 py-3 text-white hover:bg-white/10 rounded-lg">
             <i class="fas fa-paper-plane w-6 inline-block"></i>
             <span class="ml-3">Send Message</span>
@@ -99,7 +107,8 @@
           </div>
 
           <div class="bg-white shadow-sm rounded-lg border border-gray-100 overflow-hidden">
-            <div class="overflow-x-auto">
+            <!-- Desktop Table View -->
+            <div class="hidden md:block overflow-x-auto">
               <table class="min-w-full divide-y divide-gray-200">
                 <thead class="bg-gray-50">
                   <tr>
@@ -142,6 +151,47 @@
                 <% }) %>
                 </tbody>
               </table>
+            </div>
+
+            <!-- Mobile Card View -->
+            <div class="md:hidden">
+              <% if (emails.length === 0) { %>
+                <div class="text-center py-12">
+                  <i class="fas fa-users text-gray-400 text-4xl mb-4"></i>
+                  <p class="text-gray-600">No subscribers found</p>
+                </div>
+              <% } else { %>
+                <div class="divide-y divide-gray-200">
+                  <% emails.forEach(function(e){ %>
+                    <div class="p-4 hover:bg-gray-50 transition-colors">
+                      <div class="flex items-start justify-between mb-3">
+                        <div class="flex-1 min-w-0">
+                          <p class="text-xs text-gray-500 mb-1">
+                            <i class="fas fa-envelope text-gray-400 mr-1"></i>
+                            Email
+                          </p>
+                          <p class="text-sm font-medium text-gray-900 truncate">
+                            <%= e.email %>
+                          </p>
+                        </div>
+                        <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ml-2 flex-shrink-0 <%= e.isNotified ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800' %>">
+                          <i class="<%= e.isNotified ? 'fas fa-check' : 'fas fa-clock' %> mr-1"></i>
+                          <%= e.isNotified ? 'Yes' : 'No' %>
+                        </span>
+                      </div>
+                      <div>
+                        <p class="text-xs text-gray-500 mb-1">
+                          <i class="fas fa-calendar text-gray-400 mr-1"></i>
+                          Joined At
+                        </p>
+                        <p class="text-sm text-gray-600">
+                          <%= new Date(e.joinedAt).toLocaleDateString() %>
+                        </p>
+                      </div>
+                    </div>
+                  <% }) %>
+                </div>
+              <% } %>
             </div>
           </div>
         </div>
