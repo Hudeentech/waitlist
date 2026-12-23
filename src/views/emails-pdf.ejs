@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Subscriber List</title>
+    <style>
+      body { color: #111827; font: 14px Arial, sans-serif; margin: 32px; }
+      h1 { font-size: 22px; margin-bottom: 8px; }
+      p { color: #4b5563; margin: 0 0 20px; }
+      table { border-collapse: collapse; width: 100%; }
+      th, td { border: 1px solid #d1d5db; padding: 8px 10px; text-align: left; }
+      th { background: #f3f4f6; }
+      .print-button { margin-bottom: 20px; padding: 8px 12px; }
+      @media print {
+        body { margin: 0; }
+        .print-button { display: none; }
+        tr { break-inside: avoid; }
+      }
+    </style>
+  </head>
+  <body>
+    <button class="print-button" type="button" onclick="window.print()">Print / Save as PDF</button>
+    <h1>Subscriber List</h1>
+    <p><%= emails.length %> subscribers</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Email</th>
+          <th>Joined At</th>
+          <th>Notified</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% emails.forEach(function(e) { %>
+          <tr>
+            <td><%= e.email %></td>
+            <td><%= e.joinedAt ? new Date(e.joinedAt).toLocaleString() : '' %></td>
+            <td><%= e.isNotified ? 'Yes' : 'No' %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <script>
+      window.addEventListener('load', () => window.print());
+    </script>
+  </body>
+</html>

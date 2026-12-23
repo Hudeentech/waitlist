@@ -85,6 +85,44 @@ router.get('/emails', ensureAdmin, async (req, res) => {
   res.render('emails', { emails, user: req.session.adminUser });
 });
 
+router.get('/emails/export/csv', ensureAdmin, async (req, res) => {
+  try {
+    const emails = await Subscriber.find().sort({ joinedAt: -1 }).lean();
+    const rows = [
+      ['Email', 'Joined At', 'Notified'],
+      ...emails.map(subscriber => [
+        subscriber.email,
+        subscriber.joinedAt ? new Date(subscriber.joinedAt).toISOString() : '',
+        subscriber.isNotified ? 'Yes' : 'No'
+      ])
+    ];
+    const csv = rows.map(row => row.map(value => {
+      const text = String(value);
+      const safeText = /^[\t\r ]*[=+\-@]/.test(text) ? `'${text}` : text;
+      return `"${safeText.replace(/"/g, '""')}"`;
+    }).join(',')).join('\r\n');
+
+    res.set({
+      'Content-Type': 'text/csv; charset=utf-8',
+      'Content-Disposition': 'attachment; filename="subscribers.csv"'
+    });
+    res.send(`\uFEFF${csv}`);
+  } catch (err) {
+    console.error('Error exporting subscribers as CSV:', err);
+    res.status(500).send('Failed to export subscribers as CSV');
+  }
+});
+
+router.get('/emails/export/pdf', ensureAdmin, async (req, res) => {
+  try {
+    const emails = await Subscriber.find().sort({ joinedAt: -1 }).lean();
+    res.render('emails-pdf', { emails });
+  } catch (err) {
+    console.error('Error exporting subscribers as PDF:', err);
+    res.status(500).send('Failed to prepare subscribers for PDF export');
+  }
+});
+
 // Sponsors management page
 router.get('/sponsors', ensureAdmin, async (req, res) => {
   try {
